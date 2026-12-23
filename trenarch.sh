@@ -527,14 +527,14 @@ EOF
   mkdir -p "$HOME/.config/foot"
   cat << 'EOF' > "$HOME/.config/foot/foot.ini"
 [main]
-font=JetBrains Mono:size=10
+font=JetBrains Mono:size=12
 pad=8x8
 
 [cursor]
 style=beam
-color=000000 ffffff
 
-[colors]
+[colors-dark]
+cursor=000000 ffffff
 background=000000
 foreground=e5e5e5
 selection-background=444444
