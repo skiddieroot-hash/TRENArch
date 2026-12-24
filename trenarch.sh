@@ -112,7 +112,7 @@ install_packages() {
     xdg-desktop-portal xdg-desktop-portal-wlr xdg-desktop-portal-gtk
     # Terminal, launcher, screenshots, clipboard, utilities
     foot fuzzel grim slurp wl-clipboard jq
-    gammastep brightnessctl lxsession
+    brightnessctl lxsession
     # Audio (PipeWire + pactl)
     pipewire pipewire-pulse pipewire-alsa wireplumber libpulse
     # Networking & TUI display manager
@@ -254,7 +254,7 @@ configure_sway() {
   log "Writing clean Sway config & lightweight AMOLED status bar..."
 
   backup_if_exists "$HOME/.config/sway/config"
-  mkdir -p "$HOME/.config/sway" "$HOME/.local/bin"
+  mkdir -p "$HOME/.config/sway" "$HOME/.local/bin" "$HOME/Pictures/Screenshots"
 
   # Auto-detect internal panel name (defaults to eDP-1)
   local PANEL="eDP-1"
@@ -440,9 +440,9 @@ bindsym --locked XF86AudioMicMute     exec pactl set-source-mute \@DEFAULT_SOURC
 bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-
 bindsym --locked XF86MonBrightnessUp   exec brightnessctl set 5%+
 
-bindsym Print            exec grimshot copy
-bindsym Shift+Print      exec grimshot copy area
-bindsym Ctrl+Shift+Print exec grimshot save active
+bindsym Print            exec grimshot savecopy screen ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png
+bindsym Shift+Print      exec grimshot savecopy area ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png
+bindsym Ctrl+Shift+Print exec grimshot savecopy active ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png
 
 ### Borders, Typography & Pure AMOLED Window Colors
 font pango:JetBrains Mono 10
@@ -476,7 +476,7 @@ bar {
 ### Autostart
 exec autotiling-rs
 exec /usr/bin/lxpolkit
-exec gammastep -O 3600
+exec -O 3600
 __IME_LINE__
 EOF
 
@@ -541,19 +541,19 @@ selection-background=444444
 selection-foreground=ffffff
 regular0=000000
 regular1=cc241d
-regular2=888888
-regular3=aaaaaa
-regular4=666666
-regular5=999999
-regular6=bbbbbb
+regular2=5cb85c
+regular3=e5c07b
+regular4=3b82f6
+regular5=b16286
+regular6=1793d1
 regular7=cccccc
-bright0=444444
-bright1=ff3333
-bright2=aaaaaa
-bright3=cccccc
-bright4=888888
-bright5=bbbbbb
-bright6=dddddd
+bright0=555555
+bright1=ff4444
+bright2=7ed97e
+bright3=f0d58c
+bright4=60a5fa
+bright5=d3869b
+bright6=38bdf8
 bright7=ffffff
 EOF
 
