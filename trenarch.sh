@@ -116,7 +116,7 @@ install_packages() {
     # Audio (PipeWire + pactl)
     pipewire pipewire-pulse pipewire-alsa wireplumber libpulse
     # Networking & TUI display manager
-    iwd iw ly
+    iwd iw wireless-regdb ly
     # Core apps & fonts
     thunar tumbler gvfs firefox nano curl
     ttf-jetbrains-mono noto-fonts
@@ -159,7 +159,7 @@ configure_cpu() {
 configure_network() {
   log "Applying low-latency Wi-Fi, DNS, and TCP BBR tweaks..."
 
-  # iwd: disable power save + prefer 5 GHz when signal is strong
+  # iwd: disable power save
   backup_if_exists /etc/iwd/main.conf
   sudo mkdir -p /etc/iwd
   local iwd_old=""
@@ -172,8 +172,6 @@ EnableNetworkConfiguration=false
 [DriverQuirks]
 PowerSaveDisable=*
 
-[Rank]
-BandModifier5Ghz=2.0
 EOF
   local iwd_new
   iwd_new="$(cat /etc/iwd/main.conf)"
@@ -226,6 +224,18 @@ EOF
     sudo systemctl restart iwd.service 2>/dev/null || true
   fi
   sub "Configured iwd, Cloudflare/Google DNS (router DNS blocked), and TCP BBR."
+
+  # RTL8822CE throughput fix (disable deep LPS and PCIe ASPM)
+  cat << 'EOF' | sudo tee /etc/modprobe.d/rtw88.conf >/dev/null
+options rtw88_core disable_lps_deep=y
+options rtw88_pci disable_aspm=y
+EOF
+
+  # Unlock India (IN) Wi-Fi regulatory domain
+  if [[ -f /etc/conf.d/wireless-regdom ]]; then
+    sudo sed -i 's/^#WIRELESS_REGDOM="IN"/WIRELESS_REGDOM="IN"/' /etc/conf.d/wireless-regdom
+  fi
+  sudo iw reg set IN 2>/dev/null || true
 }
 
 # ==============================================================================
@@ -316,6 +326,7 @@ include /etc/sway/config.d/*
 
 ### Output & Pure AMOLED Background
 output * bg #000000 solid_color
+#output * bg /home/tren/Pictures/Wallpaper/3.jpg fill #000000
 
 ### Lid Switch (screen off when closed, laptop stays awake)
 bindswitch --reload --locked lid:on  output __PANEL__ power off
@@ -476,7 +487,6 @@ bar {
 ### Autostart
 exec autotiling-rs
 exec /usr/bin/lxpolkit
-exec -O 3600
 __IME_LINE__
 EOF
 
