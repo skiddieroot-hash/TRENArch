@@ -148,7 +148,7 @@ configure_cpu() {
 
   sudo systemd-tmpfiles --create /etc/tmpfiles.d/cpu-performance.conf 2>/dev/null || true
   if ls /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor >/dev/null 2>&1; then
-    echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor >/dev/null
+    echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor >/dev/null 2>&1 || true
   fi
   sub "All CPU cores locked to performance via systemd-tmpfiles."
 }
@@ -216,7 +216,8 @@ net.core.default_qdisc = fq
 net.ipv4.tcp_congestion_control = bbr
 EOF
 
-  sudo sysctl --system >/dev/null
+  sudo sysctl --system >/dev/null 2>&1 || true
+  sudo ln -sf ../run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
   sudo systemctl enable iwd.service systemd-networkd.service systemd-resolved.service 2>/dev/null || true
   sudo systemctl restart systemd-networkd.service systemd-resolved.service 2>/dev/null || true
 
@@ -753,7 +754,7 @@ configure_services() {
 
   sudo usermod -aG video "$USER" 2>/dev/null || true
 
-  if systemctl list-unit-files ly@tty1.service >/dev/null 2>&1; then
+  if systemctl list-unit-files ly@.service >/dev/null 2>&1; then
     sudo systemctl disable getty@tty1.service 2>/dev/null || true
     sudo systemctl enable ly@tty1.service 2>/dev/null || true
   elif systemctl list-unit-files ly.service >/dev/null 2>&1; then
